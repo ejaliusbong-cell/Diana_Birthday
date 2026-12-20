@@ -30,6 +30,12 @@ return [
 
     'disks' => [
 
+        'story' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/story'),
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

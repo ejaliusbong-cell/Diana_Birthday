@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'identity' => [
+        'title' => 'A Love Story, Written in Time.',
+        'creator' => env('STORY_CREATOR', '[Nama pembuat]'),
+        'recipient' => 'Harsa',
+        'dedication' => 'Made with love, for your special day.',
+        'year' => env('STORY_YEAR', '2026'),
+    ],
+    'messages' => [
+        'opening' => [
+            'Untuk seorang kekasih yang selalu mengalirkan kebahagiaan setiap waktunya',
+            'Untuk sang Ranum yang selalu memberikan senyumnya',
+            'Untuk Harsa yang menciptakan kebahagiaan saat bahkan dunia tidak bisa menciptakannya',
+        ],
+        'birthday' => 'Selamat ulang tahun ya, ra.',
+        'appreciation' => '[Ucapan terima kasih pribadi akan ditambahkan di sini.]',
+        'seventeen' => 'Sekarang kamu sudah 17 tahun ra. Selamat ya',
+        'video_ending' => "Selamat Menuju Dewasa, Ra.\nKamu akan tumbuh bersama cintaku",
+        'gift' => 'Terima kasih telah menerima ini dengan hatimu, Ra. Senang bisa memakaikan cincin ini kepadamu dan kemudian hari untuk masa depan kita nanti. Sekali ini, selamat ulang tahun, Ra.',
+        'closing' => 'Terima kasih',
+    ],
+    'buttons' => [
+        'opening' => 'Biar aku bimbing',
+        'appreciation' => 'Mari aku bimbing lagi',
+        'memories' => 'Mari aku bimbing Lagi',
+        'gift' => 'Terima kasih',
+    ],
+    'media_source_root' => base_path('Asset_First'),
+    'media' => [
+        ['slug' => 'nature-portrait', 'kind' => 'photo', 'title' => 'Di antara pepohonan',
+            'alt_text' => 'Potret di jalur wisata alam', 'source' => '01 - Liburan & Wisata Alam/20260809_140330.jpg'],
+        ['slug' => 'city-memory', 'kind' => 'photo', 'title' => 'Sepenggal perjalanan',
+            'alt_text' => 'Potret saat berjalan di kota', 'source' => '02 - Kencan, Kuliner & Keliling Kota/20260512_172126.jpg'],
+        ['slug' => 'photobooth', 'kind' => 'photo', 'title' => 'Dalam satu bingkai',
+            'alt_text' => 'Foto bersama di photobooth', 'source' => '03 - Momen Spesial, Bunga & Photobooth/20260704_121501(1).jpg'],
+        ['slug' => 'nature-video', 'kind' => 'video', 'title' => 'Kenangan perjalanan',
+            'alt_text' => null, 'source' => '01 - Liburan & Wisata Alam/20260809_135747.mp4'],
+        ['slug' => 'city-video', 'kind' => 'video', 'title' => 'Kenangan bersama',
+            'alt_text' => null, 'source' => '02 - Kencan, Kuliner & Keliling Kota/20260802_125140.mp4'],
+    ],
+    // Populate only when a third-party graphic is actually included.
+    'graphic_credits' => [],
+];
