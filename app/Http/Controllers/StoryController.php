@@ -32,6 +32,9 @@ class StoryController extends Controller
             $media = MediaAsset::published()->whereIn('kind', $kinds)->orderBy('sort_order')->orderBy('id')->get();
         }
 
+        $albumPath = storage_path('app/private/story/album.json');
+        $album = $page === StoryPage::Memories && is_file($albumPath) ? json_decode(file_get_contents($albumPath), true) : null;
+
         return view('story.'.$page->value, [
             'page' => $page,
             'pages' => StoryPage::cases(),
@@ -41,6 +44,7 @@ class StoryController extends Controller
             'messages' => config('story.messages'),
             'media' => $media,
             'timeline' => $timeline,
+            'album' => $album,
         ]);
     }
 

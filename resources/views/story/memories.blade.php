@@ -1,8 +1,7 @@
 @extends('story.layout')
 @section('content')
 <section class="memories page-container">
-    <div class="chapter-line"><span class="eyebrow">02 / DALAM SATU BINGKAI</span><span class="fine-line"></span><span class="small-serif">Putar sekali lagi.</span></div>
-    <div class="section-heading"><span class="eyebrow">THE LITTLE MOMENTS</span><h1>Kalau waktu bisa <em>disimpan.</em></h1><p>Aku ingin menyimpannya di sini. Bersamamu.</p></div>
+    <header class="memories-title"><h1>Kenangan <em>kita.</em></h1></header>
     <div class="memory-gallery" data-video-stack>
         <div class="gold-frame"><span class="frame-corner corner-tl" aria-hidden="true">❧</span><span class="frame-corner corner-tr" aria-hidden="true">❧</span><span class="frame-corner corner-bl" aria-hidden="true">❧</span><span class="frame-corner corner-br" aria-hidden="true">❧</span>
             @forelse ($media as $video)
@@ -12,8 +11,18 @@
             @endforelse
         </div>
         <div class="video-navigation" hidden><button type="button" data-video-prev aria-label="Video sebelumnya">←</button><p aria-live="polite" data-video-counter></p><button type="button" data-video-next aria-label="Video berikutnya">→</button></div>
-        <p class="video-hint">Satu per satu, seperti kita menikmati waktu.</p>
     </div>
-    <div class="memory-ending" data-video-ending><span class="eyebrow">DAN UNTUK HARI-HARI SETELAH INI</span><h2>Selamat Menuju Dewasa, Ra.<br><em>Kamu akan tumbuh bersama cintaku</em></h2>@include('story.partials.advance')</div>
+    @if ($album)
+        <section class="photo-world" tabindex="-1" aria-label="Album foto kenangan" data-album="{{ json_encode($album) }}" data-sheet="{{ route('story.album') }}">
+            <h2>Dunia kecil kita</h2>
+            <div class="globe-stage"></div>
+            <p>Geser untuk menjelajahi foto.</p>
+            @foreach (['kanan', 'kiri', 'kanan'] as $direction)
+                <div class="ribbon-window"><div class="photo-strip" data-direction="{{ $direction }}" tabindex="0" aria-label="Deretan foto {{ $loop->iteration }}"></div></div>
+            @endforeach
+        </section>
+    @endif
+    <div class="memory-ending" data-video-ending><span class="eyebrow">DAN UNTUK HARI-HARI SETELAH INI</span><h2>Selamat Menuju Dewasa, Ra.<br><em>Kamu akan tumbuh bersama cintaku</em></h2></div>
+    <div class="album-next">@include('story.partials.advance')</div>
 </section>
 @endsection

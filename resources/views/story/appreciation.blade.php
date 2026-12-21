@@ -1,8 +1,15 @@
 @extends('story.layout')
 @section('content')
-<section class="appreciation-hero page-container">
-    <div class="chapter-line"><span class="eyebrow">01 / SEBUAH RASA SYUKUR</span><span class="fine-line"></span><span class="small-serif">Untukmu, selalu.</span></div>
-    <div class="appreciation-grid"><div><h1>Beberapa hal<br>menjadi indah,<br><em>karena kamu.</em></h1><p class="body-copy">{{ $messages['appreciation'] }}</p><p class="signature">Dengan cinta, Reza.</p></div><div class="appreciation-art"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><div class="botanical-plate"><img src="{{ asset('assets/botanical/rose.jpg') }}" alt="Ilustrasi botani vintage mawar merah" width="960" height="1243"><span>Rosa gallica purpuro-violacea magna · 1824</span></div><span class="art-caption">SOME THINGS BLOOM<br>BECAUSE OF YOU.</span></div></div>
+<section class="lily-scroll">
+    <div class="lily-scene">
+        <video muted playsinline preload="metadata" poster="{{ asset('assets/flowers/lily-poster.jpg') }}" src="{{ route('story.lily-film') }}" aria-hidden="true"></video>
+        <div class="lily-letter">
+            <h1>Terima kasih, Ra.</h1>
+            @foreach (['Untuk senyum yang kamu bagikan.', 'Untuk kehangatan yang kamu bawa.', 'Untuk hal kecil yang terasa lebih berarti bersamamu.'] as $line)
+                <p>{{ $line }}</p>
+            @endforeach
+        </div>
+    </div>
 </section>
 <section class="timeline-section page-container">
     <div class="section-heading"><span class="eyebrow">POTONGAN CERITA KITA</span><h2>Yang ingin <em>aku simpan.</em></h2><p>Bukan tentang seberapa banyak waktu.<br>Tapi tentang siapa yang ada di dalamnya.</p></div>

@@ -1,5 +1,12 @@
 <footer class="story-footer">
-    <div class="footer-top"><div><p class="eyebrow">SEBUAH PERSEMBAHAN KECIL</p><p class="footer-title">{{ $identity['title'] }}</p></div><span class="footer-mark" aria-hidden="true">R <i>&</i> H</span></div>
-    <div class="footer-bottom"><p>Dibuat dengan cinta oleh <strong>{{ $identity['creator'] }}</strong><br>Untuk {{ $identity['recipient'] }} · {{ $identity['year'] }}</p><p>{{ $identity['dedication'] }}<br><span>Setiap halaman, selalu tentangmu.</span></p></div>
-    <details class="credits"><summary>Kredit karya & sumber</summary><p>Ilustrasi botani: Pierre-Joseph Redouté, domain publik, melalui Wikimedia Commons.</p><ul>@foreach(config('story.graphic_credits') as $credit)<li><a href="{{ $credit['url'] }}" target="_blank" rel="noopener noreferrer">{{ $credit['title'] }} ↗</a> · {{ $credit['license'] }}</li>@endforeach</ul><p>Huruf: <a href="https://github.com/google/fonts/tree/main/ofl/cormorantgaramond" target="_blank" rel="noopener noreferrer">Cormorant Garamond</a> & Instrument Sans, SIL Open Font License. Bunga penutup dan ornamen dibuat khusus untuk situs ini. Foto dan video dari koleksi pribadi.</p></details>
+    <p class="footer-title">{{ $identity['title'] }}</p>
+    <p>{{ $identity['creator'] }} · Untuk {{ $identity['recipient'] }} · {{ $identity['year'] }}</p>
+    <details class="credits">
+        <summary>Kredit karya</summary>
+        <p>Aset transisi Flower Bomb tercantum dalam <a href="{{ asset('flowers/CREDITS.json') }}">daftar kredit bunga</a>.
+        Foto referensi cincin oleh <a href="https://commons.wikimedia.org/wiki/File:Weddingring.JPG">CLW (domain publik)</a>.
+        Foto lili putih oleh <a href="https://unsplash.com/photos/j_BRZG1e_Bw">Ashlee Marie / Unsplash</a>.
+        Video lili dari koleksi Asset_Second. Foto dan video kenangan dari koleksi pribadi.</p>
+        <p>Cormorant Garamond dan Instrument Sans · SIL Open Font License.</p>
+    </details>
 </footer>

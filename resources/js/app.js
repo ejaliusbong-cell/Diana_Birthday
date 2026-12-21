@@ -1,3 +1,6 @@
+import '../css/chapters.css';
+import { burst, initializeMotion } from './story-motion';
+initializeMotion();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const pause = (duration) => new Promise((resolve) => setTimeout(resolve, reducedMotion.matches ? 0 : duration));
 const remember = {
@@ -31,11 +34,15 @@ function showError(message) {
     notice.textContent = message;
     notice.hidden = false;
 }
-async function navigate(url, effect = 'fade') {
+async function navigate(url) {
+    const effect = reducedMotion.matches ? 'fade' : 'bomb';
     document.querySelectorAll('video').forEach(suspendVideo);
     veil.dataset.effect = effect;
     veil.classList.add('is-covering');
-    await pause(720);
+    if (effect === 'bomb') {
+        try { await burst(veil); } catch { /* Navigation still works if the animation is unavailable. */ }
+    }
+    else await pause(720);
     remember.set('transition', effect);
     window.location.assign(url);
 }
@@ -55,6 +62,9 @@ revealPage();
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
         navigating = false;
+        veil.removeAttribute('style');
+        veil.querySelector('.petals').removeAttribute('style');
+        veil.querySelector('.petals').replaceChildren();
         document.documentElement.classList.remove('is-arriving');
         veil.classList.remove('is-covering');
         document.querySelectorAll('[data-story-advance] button').forEach((button) => { button.disabled = false; });
@@ -81,8 +91,7 @@ document.querySelectorAll('[data-story-advance]').forEach((form) => {
             });
             if (!response.ok) throw new Error(response.status === 419 ? 'Sesi halaman sudah berakhir. Muat ulang halaman ini lalu coba lagi.' : 'Perjalanan belum bisa dilanjutkan. Silakan coba lagi.');
             const result = await response.json();
-            const effect = ['opening', 'appreciation'].includes(document.body.dataset.page) ? 'petals' : document.body.dataset.page === 'memories' ? 'mist' : 'fade';
-            await navigate(result.url, effect);
+            await navigate(result.url);
         } catch (error) {
             navigating = false;
             button.disabled = false;
@@ -109,7 +118,7 @@ if (opening) {
     const trigger = opening.querySelector('[data-opening-trigger]');
     const birthday = opening.querySelector('[data-birthday-message]');
     const progress = opening.querySelector('.opening-progress');
-    const introduction = opening.querySelector('.opening-copy > .eyebrow');
+
     let current = Math.min(3, Math.max(0, Number(remember.get('opening')) || 0));
     let switching = false;
     function renderOpening(focus = false) {
@@ -118,10 +127,8 @@ if (opening) {
         trigger.hidden = finished;
         birthday.hidden = !finished;
         progress.hidden = finished;
-        introduction.hidden = finished;
+
         if (!finished) {
-            opening.querySelector('.opening-count').textContent = `0${current + 1} / 03`;
-            opening.querySelector('.progress-line i').style.width = `${((current + 1) / messages.length) * 100}%`;
             trigger.setAttribute('aria-label', `${messages[current].textContent}. ${current === 2 ? 'Sentuh untuk membuka ucapan ulang tahun' : 'Sentuh untuk membaca pesan berikutnya'}`);
         } else if (focus) {
             birthday.querySelector('button').focus({ preventScroll: true });
@@ -177,8 +184,9 @@ if (gallery) {
                 finished = true;
                 cards[index].querySelector('video').pause();
                 renderVideo();
-                ending.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' });
-                ending.querySelector('button').focus({ preventScroll: true });
+                const destination = document.querySelector('.photo-world') || ending;
+                destination.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' });
+                destination.focus({ preventScroll: true });
             } else {
                 index += 1;
                 renderVideo(true);
@@ -192,8 +200,14 @@ if (gallery) {
     }
     cards.forEach((card) => {
         const video = card.querySelector('video');
-        video.addEventListener('error', () => { card.querySelector('.media-error').hidden = false; });
-        video.querySelector('source')?.addEventListener('error', () => { card.querySelector('.media-error').hidden = false; });
+        const source = video.querySelector('source');
+        const errorLabel = card.querySelector('.media-error');
+        function reportError() {
+            if (source?.hasAttribute('src') && !card.hidden) errorLabel.hidden = false;
+        }
+        video.addEventListener('error', reportError);
+        source?.addEventListener('error', reportError);
+        video.addEventListener('loadeddata', () => { errorLabel.hidden = true; });
         video.addEventListener('play', () => {
             cards.forEach((other) => { if (other !== card) other.querySelector('video').pause(); });
         });
