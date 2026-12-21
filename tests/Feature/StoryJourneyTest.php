@@ -17,9 +17,9 @@ class StoryJourneyTest extends TestCase
 
     public function test_future_pages_cannot_be_opened_or_unlocked_out_of_order(): void
     {
-        $this->get('/story/gift')->assertForbidden();
+        $this->get('/story/gift')->assertForbidden()->assertSee('Kembali ke pembukaan');
         $this->post('/story/memories/advance')->assertForbidden()->assertSessionMissing('story.visited');
-        $this->get('/story/unknown')->assertNotFound();
+        $this->get('/story/unknown')->assertNotFound()->assertSee('Kembali ke pembukaan');
     }
 
     public function test_journey_unlocks_in_order_and_revisiting_does_not_reset_progress(): void

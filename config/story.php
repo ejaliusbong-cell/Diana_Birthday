@@ -3,7 +3,7 @@
 return [
     'identity' => [
         'title' => 'A Love Story, Written in Time.',
-        'creator' => env('STORY_CREATOR', '[Nama pembuat]'),
+        'creator' => env('STORY_CREATOR', 'Reza Arrofi'),
         'recipient' => 'Harsa',
         'dedication' => 'Made with love, for your special day.',
         'year' => env('STORY_YEAR', '2026'),
@@ -15,7 +15,7 @@ return [
             'Untuk Harsa yang menciptakan kebahagiaan saat bahkan dunia tidak bisa menciptakannya',
         ],
         'birthday' => 'Selamat ulang tahun ya, ra.',
-        'appreciation' => '[Ucapan terima kasih pribadi akan ditambahkan di sini.]',
+        'appreciation' => 'Terima kasih sudah menjadi dirimu sendiri, Ra. Untuk senyum yang kamu bagikan, untuk kehangatan yang kamu bawa, dan untuk hal-hal sederhana yang terasa lebih berarti bersamamu. Di hari istimewamu ini, aku ingin merayakan semua yang membuatmu begitu berharga.',
         'seventeen' => 'Sekarang kamu sudah 17 tahun ra. Selamat ya',
         'video_ending' => "Selamat Menuju Dewasa, Ra.\nKamu akan tumbuh bersama cintaku",
         'gift' => 'Terima kasih telah menerima ini dengan hatimu, Ra. Senang bisa memakaikan cincin ini kepadamu dan kemudian hari untuk masa depan kita nanti. Sekali ini, selamat ulang tahun, Ra.',
@@ -40,6 +40,8 @@ return [
         ['slug' => 'city-video', 'kind' => 'video', 'title' => 'Kenangan bersama',
             'alt_text' => null, 'source' => '02 - Kencan, Kuliner & Keliling Kota/20260802_125140.mp4'],
     ],
-    // Populate only when a third-party graphic is actually included.
-    'graphic_credits' => [],
+    'graphic_credits' => [
+        ['title' => 'Rosa gallica purpuro-violacea magna — Les Roses (1824)', 'url' => 'https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_purpuro-violacea_magna.jpg', 'license' => 'Public domain'],
+        ['title' => 'Lilium candidum — Les Liliacées', 'url' => 'https://commons.wikimedia.org/wiki/File:Lilium_candidum_in_Les_liliacees.jpg', 'license' => 'Public domain'],
+    ],
 ];

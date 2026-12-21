@@ -1,1 +1,213 @@
-//
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const pause = (duration) => new Promise((resolve) => setTimeout(resolve, reducedMotion.matches ? 0 : duration));
+const remember = {
+    get(key) { try { return sessionStorage.getItem(`harsa.${key}`); } catch { return null; } },
+    set(key, value) { try { sessionStorage.setItem(`harsa.${key}`, String(value)); } catch { /* The journey also works without browser storage. */ } },
+    remove(key) { try { sessionStorage.removeItem(`harsa.${key}`); } catch { /* Browser storage is optional. */ } },
+};
+const veil = document.querySelector('.transition-veil');
+const notice = document.querySelector('.journey-error');
+let navigating = false;
+function suspendVideo(video) {
+    video.pause();
+    const source = video.querySelector('source');
+    if (!source?.hasAttribute('src')) return;
+    video.dataset.position = video.currentTime || 0;
+    source.dataset.src = source.getAttribute('src');
+    source.removeAttribute('src');
+    video.load();
+}
+function restoreVideo(video) {
+    const source = video.querySelector('source');
+    if (!source?.dataset.src || source.hasAttribute('src')) return;
+    source.src = source.dataset.src;
+    video.addEventListener('loadedmetadata', () => {
+        const position = Number(video.dataset.position) || 0;
+        if (position < video.duration) video.currentTime = position;
+    }, { once: true });
+    video.load();
+}
+function showError(message) {
+    notice.textContent = message;
+    notice.hidden = false;
+}
+async function navigate(url, effect = 'fade') {
+    document.querySelectorAll('video').forEach(suspendVideo);
+    veil.dataset.effect = effect;
+    veil.classList.add('is-covering');
+    await pause(720);
+    remember.set('transition', effect);
+    window.location.assign(url);
+}
+async function revealPage() {
+    const effect = remember.get('transition');
+    if (effect) {
+        veil.dataset.effect = effect;
+        veil.classList.add('is-covering');
+        await pause(180);
+        document.documentElement.classList.remove('is-arriving');
+        veil.classList.remove('is-covering');
+        remember.remove('transition');
+    }
+    document.documentElement.classList.remove('is-arriving');
+}
+revealPage();
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        navigating = false;
+        document.documentElement.classList.remove('is-arriving');
+        veil.classList.remove('is-covering');
+        document.querySelectorAll('[data-story-advance] button').forEach((button) => { button.disabled = false; });
+        document.querySelectorAll('.video-card:not([hidden]) video').forEach(restoreVideo);
+    }
+});
+document.querySelectorAll('[data-story-advance]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (navigating) return;
+        navigating = true;
+        document.querySelectorAll('video').forEach(suspendVideo);
+        notice.hidden = true;
+        const button = form.querySelector('button');
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' },
+                signal: AbortSignal.timeout(15000),
+            });
+            if (!response.ok) throw new Error(response.status === 419 ? 'Sesi halaman sudah berakhir. Muat ulang halaman ini lalu coba lagi.' : 'Perjalanan belum bisa dilanjutkan. Silakan coba lagi.');
+            const result = await response.json();
+            const effect = ['opening', 'appreciation'].includes(document.body.dataset.page) ? 'petals' : document.body.dataset.page === 'memories' ? 'mist' : 'fade';
+            await navigate(result.url, effect);
+        } catch (error) {
+            navigating = false;
+            button.disabled = false;
+            veil.classList.remove('is-covering');
+            showError(error.name === 'TimeoutError' || error.name === 'TypeError' ? 'Koneksi terputus atau terlalu lambat. Coba lagi saat koneksi tersedia.' : error.message);
+            document.querySelectorAll('.video-card:not([hidden]) video').forEach(restoreVideo);
+        } finally {
+            button.removeAttribute('aria-busy');
+        }
+    });
+});
+document.querySelectorAll('.story-nav a, .text-link').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        if (navigating || link.href === window.location.href) return;
+        navigating = true;
+        navigate(link.href);
+    });
+});
+const opening = document.querySelector('[data-opening]');
+if (opening) {
+    const messages = [...opening.querySelectorAll('[data-opening-message]')];
+    const trigger = opening.querySelector('[data-opening-trigger]');
+    const birthday = opening.querySelector('[data-birthday-message]');
+    const progress = opening.querySelector('.opening-progress');
+    const introduction = opening.querySelector('.opening-copy > .eyebrow');
+    let current = Math.min(3, Math.max(0, Number(remember.get('opening')) || 0));
+    let switching = false;
+    function renderOpening(focus = false) {
+        messages.forEach((message, index) => { message.hidden = index !== current; });
+        const finished = current >= messages.length;
+        trigger.hidden = finished;
+        birthday.hidden = !finished;
+        progress.hidden = finished;
+        introduction.hidden = finished;
+        if (!finished) {
+            opening.querySelector('.opening-count').textContent = `0${current + 1} / 03`;
+            opening.querySelector('.progress-line i').style.width = `${((current + 1) / messages.length) * 100}%`;
+            trigger.setAttribute('aria-label', `${messages[current].textContent}. ${current === 2 ? 'Sentuh untuk membuka ucapan ulang tahun' : 'Sentuh untuk membaca pesan berikutnya'}`);
+        } else if (focus) {
+            birthday.querySelector('button').focus({ preventScroll: true });
+        }
+    }
+    renderOpening();
+    trigger.addEventListener('click', async () => {
+        if (switching || current >= messages.length) return;
+        switching = true;
+        trigger.classList.add('leaving');
+        await pause(current === 2 ? 700 : 350);
+        current += 1;
+        remember.set('opening', current);
+        renderOpening(current >= messages.length);
+        trigger.classList.remove('leaving');
+        await pause(450);
+        switching = false;
+    });
+}
+const gallery = document.querySelector('[data-video-stack]');
+if (gallery) {
+    const cards = [...gallery.querySelectorAll('[data-video-id]')];
+    const ending = document.querySelector('[data-video-ending]');
+    const previous = gallery.querySelector('[data-video-prev]');
+    const next = gallery.querySelector('[data-video-next]');
+    const counter = gallery.querySelector('[data-video-counter]');
+    let index = Math.min(cards.length - 1, Math.max(0, Number(remember.get('video-index')) || 0));
+    let finished = remember.get('videos-finished') === 'true';
+    function renderVideo(autoplay = false) {
+        cards.forEach((card, position) => {
+            const video = card.querySelector('video');
+            card.hidden = position !== index;
+            if (position !== index) suspendVideo(video);
+            else {
+                restoreVideo(video);
+                if (autoplay) video.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
+            }
+        });
+        previous.disabled = index <= 0 && !finished;
+        next.disabled = finished;
+        counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+        next.setAttribute('aria-label', index === cards.length - 1 ? 'Buka pesan setelah kenangan terakhir' : 'Video berikutnya');
+        ending.hidden = !finished;
+        gallery.classList.toggle('is-finished', finished);
+        remember.set('video-index', index);
+        remember.set('videos-finished', finished);
+    }
+    if (cards.length) {
+        gallery.querySelector('.video-navigation').hidden = false;
+        renderVideo();
+        next.addEventListener('click', () => {
+            if (index === cards.length - 1) {
+                finished = true;
+                cards[index].querySelector('video').pause();
+                renderVideo();
+                ending.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' });
+                ending.querySelector('button').focus({ preventScroll: true });
+            } else {
+                index += 1;
+                renderVideo(true);
+            }
+        });
+        previous.addEventListener('click', () => {
+            if (finished) finished = false;
+            else index = Math.max(0, index - 1);
+            renderVideo(true);
+        });
+    }
+    cards.forEach((card) => {
+        const video = card.querySelector('video');
+        video.addEventListener('error', () => { card.querySelector('.media-error').hidden = false; });
+        video.querySelector('source')?.addEventListener('error', () => { card.querySelector('.media-error').hidden = false; });
+        video.addEventListener('play', () => {
+            cards.forEach((other) => { if (other !== card) other.querySelector('video').pause(); });
+        });
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cards.forEach((card) => card.querySelector('video').pause());
+    });
+}
+const reveals = document.querySelectorAll('.timeline-entry, .ring-section, .birthday-note');
+if ('IntersectionObserver' in window && !reducedMotion.matches) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+        });
+    }, { threshold: 0.08 });
+    reveals.forEach((element) => { element.classList.add('reveal'); observer.observe(element); });
+}
