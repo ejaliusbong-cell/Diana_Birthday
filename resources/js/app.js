@@ -119,19 +119,24 @@ if (opening) {
     const birthday = opening.querySelector('[data-birthday-message]');
     const progress = opening.querySelector('.opening-progress');
 
-    let current = Math.min(3, Math.max(0, Number(remember.get('opening')) || 0));
+    const lastMessage = opening.querySelector('[data-opening-last]');
+    const saved = Number(remember.get('opening')) || 0;
+    let current = Math.min(messages.length, Math.max(0, saved));
     let switching = false;
-    function renderOpening(focus = false) {
+    function renderOpening() {
+        const last = current === messages.length;
         messages.forEach((message, index) => { message.hidden = index !== current; });
-        const finished = current >= messages.length;
-        trigger.hidden = finished;
-        birthday.hidden = !finished;
-        progress.hidden = finished;
-
-        if (!finished) {
-            trigger.setAttribute('aria-label', `${messages[current].textContent}. ${current === 2 ? 'Sentuh untuk membuka ucapan ulang tahun' : 'Sentuh untuk membaca pesan berikutnya'}`);
-        } else if (focus) {
-            birthday.querySelector('button').focus({ preventScroll: true });
+        trigger.hidden = last;
+        lastMessage.hidden = !last;
+        progress.hidden = last;
+        birthday.hidden = true;
+        if (last) {
+            setTimeout(() => {
+                birthday.hidden = false;
+                remember.set('opening', messages.length + 1);
+            }, saved > messages.length || reducedMotion.matches ? 0 : 2200);
+        } else {
+            trigger.setAttribute('aria-label', messages[current].textContent + '. Sentuh untuk membaca pesan berikutnya');
         }
     }
     renderOpening();
@@ -139,10 +144,10 @@ if (opening) {
         if (switching || current >= messages.length) return;
         switching = true;
         trigger.classList.add('leaving');
-        await pause(current === 2 ? 700 : 350);
+        await pause(350);
         current += 1;
         remember.set('opening', current);
-        renderOpening(current >= messages.length);
+        renderOpening();
         trigger.classList.remove('leaving');
         await pause(450);
         switching = false;

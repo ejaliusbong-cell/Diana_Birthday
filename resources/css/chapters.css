@@ -185,3 +185,17 @@ body[data-page="appreciation"] .timeline-entry::before { background: #876e81; }
     display: block;
 }
 .flower-canvas { display: block; }
+
+.letter-byline, .letter-signature {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .4rem 1.2rem;
+    color: var(--muted);
+    font-size: .78rem;
+}
+.letter-byline { margin-bottom: 2rem; }
+.letter-signature { margin-top: 2.5rem; }
+.letter-inner > .eyebrow { margin-bottom: 1rem; }
+.letter-inner > .birthday-copy { margin-top: 1.75rem; }
+.letter-inner [data-opening-last] { animation: letter-in .65s both; }
