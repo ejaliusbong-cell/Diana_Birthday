@@ -8,7 +8,11 @@
     <meta name="theme-color" content="{{ match ($page->value) { 'opening', 'thank-you' => '#E5D8F0', 'gift' => '#F8F5EF', default => '#FBFAF8' } }}">
     <meta name="description" content="Sebuah perjalanan kecil, dirangkai dengan cinta untuk Harsa.">
     <title>{{ $page->label() }} — {{ $identity['title'] }}</title>
-    <script>document.documentElement.classList.add('js');try{const effect=sessionStorage.getItem('harsa.transition');if(effect){document.documentElement.classList.add('is-arriving');document.documentElement.dataset.transition=effect;}}catch{}</script>
+    <script>
+        document.documentElement.classList.add('js', 'is-arriving');
+        // Uncover the page even if the application bundle fails to load.
+        setTimeout(() => document.documentElement.classList.remove('is-arriving'), 3500);
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body data-page="{{ $page->value }}" data-theme="{{ $page->value === 'gift' ? 'ivory' : 'burgundy' }}">

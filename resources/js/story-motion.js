@@ -26,7 +26,7 @@ function setupLily(section) {
         if (active !== index || reduce.matches) {
             active = index;
             messages.forEach((message, i) => { message.hidden = !reduce.matches && i !== index; });
-            if (!reduce.matches) animate(messages[index], { opacity: [0, 1], y: [7, 0] }, { duration: 0.32 });
+            if (!reduce.matches) animate(messages[index], { opacity: [0, 1], y: [4, 0] }, { duration: 0.5, ease: 'easeOut' });
         }
         seek();
     }

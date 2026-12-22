@@ -15,6 +15,7 @@ export interface BloomingCanvasProps {
   replayKey?: number;
   assets?: FlowerAssetConfig[];
   fadeOutOnClick?: boolean;
+  fadeAfterBloom?: boolean;
   className?: string;
   onReady?: () => void;
   onProgress?: (progress: number) => void;
@@ -34,6 +35,7 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
   replayKey = 0,
   assets = DEFAULT_FLOWERS,
   fadeOutOnClick = true,
+  fadeAfterBloom = false,
   className,
   onReady,
   onProgress,
@@ -146,6 +148,7 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
         onComplete: () => {
           onProgressRef.current?.(1);
           onCompleteRef.current?.();
+          if (fadeAfterBloom) handleCanvasClick();
         },
       });
 
@@ -355,7 +358,7 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
       timelineRef.current?.kill();
       fadeTimelineRef.current?.kill();
     };
-  }, [imagesLoaded, mode, replayKey, assets]);
+  }, [imagesLoaded, mode, replayKey, assets, fadeAfterBloom]);
 
   const handleCanvasClick = () => {
     if (!fadeOutOnClick || isFadingRef.current || !imagesLoaded) return;

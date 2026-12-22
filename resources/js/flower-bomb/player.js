@@ -13,9 +13,9 @@ export function play(layer) {
         // Keep the journey accessible if a flower image fails to load.
         const timeout = setTimeout(finish, 10000);
         root.render(React.createElement(BloomingCanvas, {
-            mode: 'bomb',
-            fadeOutOnClick: false,
-            onComplete: finish,
+            mode: 'video',
+            fadeAfterBloom: true,
+            onFadeOutComplete: finish,
         }));
     });
 }

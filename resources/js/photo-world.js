@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import gsap from 'gsap';
 
 export function mountAlbum(section) {
@@ -20,7 +18,7 @@ export function mountAlbum(section) {
     }
 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    mountGlobe(section.querySelector('.globe-stage'), section.dataset.sheet, order, columns, rows, reduce);
+    mountPhotoSphere(section.querySelector('.photo-sphere'), order.slice(0, 20).map(photo), reduce);
     const strips = [...section.querySelectorAll('.photo-strip')];
     strips.forEach((strip, row) => {
         const photos = order.filter((_, i) => i % strips.length === row);
@@ -56,89 +54,66 @@ export function mountAlbum(section) {
     });
 }
 
-async function mountGlobe(stage, sheet, order, columns, rows, reduced) {
-    let renderer, texture;
-    try {
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-        texture = await new THREE.TextureLoader().loadAsync(sheet);
-    } catch {
-        renderer?.dispose();
-        stage.hidden = true;
-        return;
-    }
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 12);
-    camera.position.z = 3.65;
-    const globe = new THREE.Group();
-    scene.add(globe);
-    const material = new THREE.MeshBasicMaterial({ map: texture });
-    const weights = Array.from({ length: 9 }, (_, i) => Math.sin((i + 0.5) * Math.PI / 9));
-    const total = weights.reduce((a, b) => a + b, 0);
-    let used = 0, cumulative = 0;
-    weights.forEach((weight, row) => {
-        cumulative += weight;
-        const tiles = Math.round(order.length * cumulative / total) - used;
-        const patches = [];
-        const phase = Math.random() * Math.PI * 2;
-        for (let i = 0; i < tiles; i++) {
-            const index = order[used++];
-            const step = Math.PI * 2 / tiles;
-            const height = (Math.PI - 0.18) / 9;
-            const patch = new THREE.SphereGeometry(1, 9, 7, phase + i * step, step * 0.94, 0.09 + row * height, height - 0.024);
-            const uv = patch.attributes.uv;
-            for (let k = 0; k < uv.count; k++) {
-                uv.setXY(k, (index % columns + 0.015 + uv.getX(k) * 0.97) / columns,
-                    1 - (Math.floor(index / columns) + 0.985 - uv.getY(k) * 0.97) / rows);
-            }
-            patches.push(patch);
-        }
-        if (!patches.length) return;
-        const band = new THREE.Mesh(mergeGeometries(patches), material);
-        patches.forEach(patch => patch.dispose());
-        globe.add(band);
-        if (!reduced.matches) gsap.from(band.scale, { x: 0.75, y: 0.15, z: 0.75, duration: 1.1, delay: (9 - row) * 0.08 });
+function mountPhotoSphere(stage, photos, reduced) {
+    stage.append(...photos);
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const points = photos.map((_, i) => {
+        const y = (2 * i + 1) / photos.length - 1;
+        const ring = Math.sqrt(1 - y * y);
+        return { x: Math.cos(i * goldenAngle) * ring, y, z: Math.sin(i * goldenAngle) * ring };
     });
-    globe.rotation.set(0.16, -0.6, 0);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    stage.append(renderer.domElement);
-    stage.tabIndex = 0;
-    stage.setAttribute('aria-label', 'Putar globe dengan menggeser atau menekan tombol panah');
-    new ResizeObserver(() => renderer.setSize(stage.clientWidth, stage.clientWidth)).observe(stage);
-    let pointer, velocity = 0, previousScroll = scrollY, visible = false;
+    let yaw = 0, pitch = 0, speed = 0, pointer, auto = true, radius = 0;
+    function draw() {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        points.forEach((point, i) => {
+            const x = point.x * cy + point.z * sy;
+            const depth = point.z * cy - point.x * sy;
+            const y = point.y * cp - depth * sp;
+            const z = point.y * sp + depth * cp;
+            const scale = 1 / (1 - z * .17);
+            const tile = photos[i];
+            tile.style.transform = 'translate(-50%, -50%) translate(' + x * radius * scale + 'px,' + -y * radius * scale + 'px) scale(' + scale + ')';
+            tile.style.zIndex = Math.round(100 + z * 99);
+        });
+    }
+    new ResizeObserver(() => {
+        radius = Math.min(250, stage.clientWidth / 2 - 24 - (photos[0]?.offsetWidth || 0) / 2);
+        draw();
+    }).observe(stage);
+    function spin(_, elapsed) {
+        if (reduced.matches || pointer || document.hidden) return;
+        const frames = Math.min(50, elapsed) / (1000 / 60);
+        speed *= Math.pow(.94, frames);
+        if (!auto && Math.abs(speed) < .0001) return;
+        yaw += frames * (auto ? .001 : speed);
+        draw();
+    }
+    new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) gsap.ticker.add(spin);
+        else gsap.ticker.remove(spin);
+    }).observe(stage);
     stage.onpointerdown = event => {
         stage.setPointerCapture(event.pointerId);
         pointer = { x: event.clientX, y: event.clientY };
-        velocity = 0;
+        auto = false;
+        speed = 0;
     };
     stage.onpointermove = event => {
         if (!pointer) return;
-        const dx = event.clientX - pointer.x;
-        globe.rotation.y += dx * 0.009;
-        globe.rotation.x = THREE.MathUtils.clamp(globe.rotation.x + (event.clientY - pointer.y) * 0.006, -1.1, 1.1);
-        velocity = THREE.MathUtils.clamp(dx * 0.24, -4, 4);
+        speed = Math.max(-.05, Math.min(.05, (event.clientX - pointer.x) * .006));
+        yaw += speed;
+        pitch += (event.clientY - pointer.y) * .006;
         pointer = { x: event.clientX, y: event.clientY };
+        draw();
     };
     stage.onpointerup = stage.onpointercancel = () => { pointer = null; };
     stage.onkeydown = event => {
-        if (!['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
-        globe.rotation.y += event.key === 'ArrowRight' ? 0.22 : -0.22;
+        auto = false;
+        speed = 0;
+        yaw += event.key === 'ArrowRight' ? .18 : -.18;
+        draw();
     };
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(stage);
-    addEventListener('scroll', () => {
-        if (visible && !reduced.matches) velocity = THREE.MathUtils.clamp(velocity + (scrollY - previousScroll) * 0.005, -4, 4);
-        previousScroll = scrollY;
-    }, { passive: true });
-    let last = performance.now();
-    renderer.setAnimationLoop(now => {
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        if (!visible || document.hidden) return;
-        if (!pointer && !reduced.matches) {
-            globe.rotation.y += (0.09 + velocity) * dt;
-            velocity *= Math.exp(-3 * dt);
-        }
-        renderer.render(scene, camera);
-    });
 }

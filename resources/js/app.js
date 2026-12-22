@@ -35,11 +35,11 @@ function showError(message) {
     notice.hidden = false;
 }
 async function navigate(url) {
-    const effect = reducedMotion.matches ? 'fade' : 'bomb';
+    const effect = reducedMotion.matches ? 'fade' : 'bloom';
     document.querySelectorAll('video').forEach(suspendVideo);
     veil.dataset.effect = effect;
     veil.classList.add('is-covering');
-    if (effect === 'bomb') {
+    if (effect === 'bloom') {
         try { await burst(veil); } catch { /* Navigation still works if the animation is unavailable. */ }
     }
     else await pause(720);
@@ -47,16 +47,20 @@ async function navigate(url) {
     window.location.assign(url);
 }
 async function revealPage() {
-    const effect = remember.get('transition');
-    if (effect) {
-        veil.dataset.effect = effect;
-        veil.classList.add('is-covering');
-        await pause(180);
-        document.documentElement.classList.remove('is-arriving');
-        veil.classList.remove('is-covering');
-        remember.remove('transition');
+    const html = document.documentElement;
+    const effect = remember.get('transition') || 'bloom';
+    veil.dataset.effect = effect;
+    const fonts = document.fonts;
+    if (fonts) {
+        const ready = Promise.allSettled([
+            fonts.load('500 1em Cormorant'),
+            fonts.load('400 1em "Instrument Sans"'),
+        ]).then(() => fonts.ready);
+        await Promise.race([ready, new Promise(resolve => setTimeout(resolve, 1800))]);
     }
-    document.documentElement.classList.remove('is-arriving');
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    html.classList.remove('is-arriving');
+    remember.remove('transition');
 }
 revealPage();
 window.addEventListener('pageshow', (event) => {

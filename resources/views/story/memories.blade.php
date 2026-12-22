@@ -15,7 +15,7 @@
     @if ($album)
         <section class="photo-world" tabindex="-1" aria-label="Album foto kenangan" data-album="{{ json_encode($album) }}" data-sheet="{{ route('story.album') }}">
             <h2>Dunia kecil kita</h2>
-            <div class="globe-stage"></div>
+            <div class="photo-sphere" tabindex="0" role="group" aria-label="Album foto. Geser atau gunakan tombol panah untuk memutar."></div>
             <p>Geser untuk menjelajahi foto.</p>
             @foreach (['kanan', 'kiri', 'kanan'] as $direction)
                 <div class="ribbon-window"><div class="photo-strip" data-direction="{{ $direction }}" tabindex="0" aria-label="Deretan foto {{ $loop->iteration }}"></div></div>
