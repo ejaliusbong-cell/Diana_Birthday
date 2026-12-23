@@ -40,7 +40,7 @@ async function navigate(url) {
     veil.dataset.effect = effect;
     veil.classList.add('is-covering');
     if (effect === 'bloom') {
-        try { await burst(veil); } catch { /* Navigation still works if the animation is unavailable. */ }
+        try { await burst(veil, url); } catch { /* Navigation still works if the animation is unavailable. */ }
     }
     else await pause(720);
     remember.set('transition', effect);
@@ -123,24 +123,19 @@ if (opening) {
     const birthday = opening.querySelector('[data-birthday-message]');
     const progress = opening.querySelector('.opening-progress');
 
-    const lastMessage = opening.querySelector('[data-opening-last]');
     const saved = Number(remember.get('opening')) || 0;
-    let current = Math.min(messages.length, Math.max(0, saved));
+    let current = Math.min(messages.length, Math.max(0, Math.trunc(saved)));
     let switching = false;
-    function renderOpening() {
+    function renderOpening(focus = false) {
         const last = current === messages.length;
         messages.forEach((message, index) => { message.hidden = index !== current; });
         trigger.hidden = last;
-        lastMessage.hidden = !last;
         progress.hidden = last;
-        birthday.hidden = true;
-        if (last) {
-            setTimeout(() => {
-                birthday.hidden = false;
-                remember.set('opening', messages.length + 1);
-            }, saved > messages.length || reducedMotion.matches ? 0 : 2200);
-        } else {
+        birthday.hidden = !last;
+        if (!last) {
             trigger.setAttribute('aria-label', messages[current].textContent + '. Sentuh untuk membaca pesan berikutnya');
+        } else if (focus) {
+            birthday.querySelector('button').focus({ preventScroll: true });
         }
     }
     renderOpening();
@@ -151,7 +146,7 @@ if (opening) {
         await pause(350);
         current += 1;
         remember.set('opening', current);
-        renderOpening();
+        renderOpening(true);
         trigger.classList.remove('leaving');
         await pause(450);
         switching = false;

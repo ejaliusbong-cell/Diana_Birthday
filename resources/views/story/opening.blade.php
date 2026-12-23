@@ -7,11 +7,10 @@
         </header>
         <p class="eyebrow">DARI REZA, DENGAN CINTA</p>
         <button class="opening-message" type="button" data-opening-trigger>
-            @foreach (array_slice($messages['opening'], 0, -1) as $message)
+            @foreach ($messages['opening'] as $message)
                 <span data-opening-message>{{ $message }}</span>
             @endforeach
         </button>
-        <p class="opening-message" data-opening-last>{{ last($messages['opening']) }}</p>
         <p class="opening-progress">SENTUH PESANNYA UNTUK MELANJUTKAN</p>
         <div class="birthday-copy" data-birthday-message>
             <p class="eyebrow">HARI INI, DUNIA MERAYAKANMU</p>

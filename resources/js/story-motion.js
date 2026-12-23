@@ -61,7 +61,8 @@ export function initializeMotion() {
     }
 }
 
-export async function burst(veil) {
+export async function burst(veil, url) {
     const { play } = await import('./flower-bomb/player');
-    await play(veil.querySelector('.petals'));
+    const destination = new URL(url, window.location.href).pathname.split('/').filter(Boolean).pop() || 'opening';
+    await play(veil.querySelector('.petals'), destination);
 }

@@ -201,7 +201,6 @@ body[data-page="appreciation"] .timeline-entry::before { background: #876e81; }
 .letter-signature { margin-top: 2.5rem; }
 .letter-inner > .eyebrow { margin-bottom: 1rem; }
 .letter-inner > .birthday-copy { margin-top: 1.75rem; }
-.letter-inner [data-opening-last] { animation: letter-in .65s both; }
 
 .transition-veil { background: white; transition: opacity .75s cubic-bezier(.25,.65,.35,1); }
 html.is-arriving .transition-veil { transition: none; }
