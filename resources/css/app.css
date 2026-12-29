@@ -895,98 +895,48 @@ body[data-theme=ivory] .story-nav a[aria-current] {
 }
 
 .gift-collage {
-    position: relative;
-    min-height: 640px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    gap: clamp(6px, 1.3vw, 18px);
     max-width: 1040px;
-    margin: auto;
+    margin: 30px auto 0;
 }
 
-.polaroid {
-    position: absolute;
-    background: #fff;
-    padding: 12px 12px 18px;
-    box-shadow: 0 12px 35px #58493820;
-    width: 26%;
-    border: 1px solid #e6dfd2;
-}
-
-.polaroid img {
+.gift-photo img {
     width: 100%;
-    height: 290px;
+    height: clamp(210px, 49vw, 570px);
     object-fit: cover;
+    border-radius: clamp(5px, .65vw, 9px);
 }
 
-.polaroid figcaption {
-    font-family: var(--serif);
-    font-size: 18px;
+.gift-photo figcaption {
+    margin-top: .6em;
+    font: 500 clamp(14px, 1.6vw, 21px)/1.15 var(--serif);
     color: #5f5549;
-    margin-top: 12px;
-    display: flex;
-    gap: 15px;
-    align-items: center;
+    overflow-wrap: anywhere;
 }
 
-.polaroid figcaption span {
-    font-family: var(--font-sans);
-    font-size: 8px;
-    color: #928778;
-}
-
-.photo-1 {
-    top: 35px;
-    left: 4%;
-    transform: rotate(-9deg);
-}
-
-.photo-2 {
-    top: 150px;
-    left: 37%;
-    transform: rotate(6deg);
-    z-index: 2;
-}
-
-.photo-3 {
-    top: 25px;
-    right: 0;
-    transform: rotate(-5deg);
-}
-
-.photo-3 img {
-    object-position: center;
-    object-fit: cover;
+.gift-photo figcaption span {
+    display: block;
+    margin-bottom: 5px;
+    color: #847664;
+    font: 10px var(--font-sans);
+    letter-spacing: .1em;
 }
 
 .gift-botanical {
-    position: absolute;
-    bottom: 35px;
-    left: 1%;
-    width: 27%;
-    transform: rotate(-12deg);
-    mix-blend-mode: multiply;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    font: clamp(21px, 3vw, 32px)/1.1 var(--serif);
 }
 
 .gift-botanical img {
-    width: 100%;
-    max-height: 330px;
-    object-fit: cover;
-}
-
-.gift-botanical span {
-    display: block;
-    text-align: center;
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 18px;
-}
-
-.collage-note {
-    position: absolute;
-    right: 2%;
-    bottom: 75px;
-    font-family: var(--serif);
-    font-size: 32px;
-    line-height: 1.2;
-    transform: rotate(-8deg);
+    width: clamp(58px, 8vw, 90px);
+    height: auto;
 }
 
 .ring-section {
@@ -1401,12 +1351,6 @@ body[data-theme=ivory] .story-nav a[aria-current] {
     .memory-gallery {
         width: 90%;
     }
-    .polaroid img {
-        height: 240px;
-    }
-    .gift-collage {
-        min-height: 580px;
-    }
     .ring-section {
         gap: 6%;
     }
@@ -1701,59 +1645,6 @@ body[data-theme=ivory] .story-nav a[aria-current] {
     .gift-page h1 {
         font-size: 54px;
     }
-    .gift-collage {
-        min-height: 590px;
-        margin-top: 30px;
-    }
-    .polaroid {
-        width: 43%;
-        padding: 7px 7px 12px;
-    }
-    .polaroid img {
-        height: 185px;
-    }
-    .polaroid figcaption {
-        font-size: 13px;
-        gap: 6px;
-        margin-top: 8px;
-    }
-    .polaroid figcaption span {
-        font-size: 6px;
-    }
-    .photo-1 {
-        left: 3%;
-        top: 15px;
-    }
-    .photo-2 {
-        left: 47%;
-        top: 160px;
-    }
-    .photo-3 {
-        left: 7%;
-        right: auto;
-        top: 315px;
-        transform: rotate(-5deg);
-    }
-    .gift-botanical {
-        width: 36%;
-        left: auto;
-        right: 0;
-        top: 0;
-        bottom: auto;
-        transform: rotate(10deg);
-    }
-    .gift-botanical img {
-        height: 165px;
-        object-fit: contain;
-    }
-    .gift-botanical span {
-        font-size: 13px;
-    }
-    .collage-note {
-        font-size: 25px;
-        right: 0;
-        bottom: 50px;
-    }
     .ring-section {
         display: flex;
         flex-direction: column;
@@ -1877,15 +1768,6 @@ body[data-theme=ivory] .story-nav a[aria-current] {
     }
     .opening-message {
         font-size: 30px;
-    }
-    .gift-collage {
-        min-height: 550px;
-    }
-    .polaroid img {
-        height: 160px;
-    }
-    .photo-3 {
-        top: 285px;
     }
 }
 
