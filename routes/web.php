@@ -7,6 +7,8 @@ use App\Support\StoryJourney;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoryController::class, 'opening'])->name('story.opening');
+Route::post('/story/restart', [StoryController::class, 'restart'])
+    ->block(10, 10)->name('story.restart');
 Route::get('/story/{page}', [StoryController::class, 'show'])->name('story.show');
 Route::post('/story/{page}/advance', [StoryController::class, 'advance'])
     ->block(10, 10)->name('story.advance');
@@ -19,6 +21,14 @@ Route::get('/portrait/diana', function (StoryJourney $journey) {
 
     return response()->file($path, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=3600']);
 })->name('story.portrait');
+
+Route::get('/portrait/closing', function (StoryJourney $journey) {
+    abort_unless($journey->canVisit(StoryPage::ThankYou), 403);
+    $path = config('story.media_source_root').'/spesial_asset/20260608_191456.jpg_9a81c155.jpg';
+    abort_unless(is_file($path), 404);
+
+    return response()->file($path, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store']);
+})->name('story.closing-photo');
 
 Route::get('/album/photo-sheet', function (StoryJourney $journey) {
     abort_unless($journey->canVisit(StoryPage::Memories), 403);

@@ -20,6 +20,12 @@ class StoryJourney
         return in_array($page->value, $this->visited(), true);
     }
 
+    public function restart(): void
+    {
+        abort_unless($this->canVisit(StoryPage::ThankYou), 403);
+        $this->session->forget('story.visited');
+    }
+
     public function advance(StoryPage $from): StoryPage
     {
         abort_unless($this->canVisit($from), 403);

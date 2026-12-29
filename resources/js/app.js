@@ -62,7 +62,17 @@ async function revealPage() {
     html.classList.remove('is-arriving');
     remember.remove('transition');
 }
-revealPage();
+revealPage().then(() => {
+    const lines = document.querySelectorAll('.final-copy h1 span');
+    if (lines.length < 2) return;
+    let current = 0;
+    setInterval(() => {
+        lines[current].setAttribute('aria-hidden', 'true');
+        current = (current + 1) % lines.length;
+        lines[current].setAttribute('aria-hidden', 'false');
+    }, 5000);
+});
+const storyForms = document.querySelectorAll('[data-story-advance], [data-story-restart]');
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
         navigating = false;
@@ -71,11 +81,11 @@ window.addEventListener('pageshow', (event) => {
         veil.querySelector('.petals').replaceChildren();
         document.documentElement.classList.remove('is-arriving');
         veil.classList.remove('is-covering');
-        document.querySelectorAll('[data-story-advance] button').forEach((button) => { button.disabled = false; });
+        storyForms.forEach(form => { form.querySelector('button').disabled = false; });
         document.querySelectorAll('.video-card:not([hidden]) video').forEach(restoreVideo);
     }
 });
-document.querySelectorAll('[data-story-advance]').forEach((form) => {
+storyForms.forEach((form) => {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (navigating) return;
@@ -95,6 +105,11 @@ document.querySelectorAll('[data-story-advance]').forEach((form) => {
             });
             if (!response.ok) throw new Error(response.status === 419 ? 'Sesi halaman sudah berakhir. Muat ulang halaman ini lalu coba lagi.' : 'Perjalanan belum bisa dilanjutkan. Silakan coba lagi.');
             const result = await response.json();
+            if (form.hasAttribute('data-story-restart')) {
+                remember.remove('opening');
+                remember.remove('video-index');
+                remember.remove('videos-finished');
+            }
             await navigate(result.url);
         } catch (error) {
             navigating = false;

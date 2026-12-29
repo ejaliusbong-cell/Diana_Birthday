@@ -48,6 +48,15 @@ class StoryController extends Controller
         ]);
     }
 
+    public function restart(Request $request, StoryJourney $journey): RedirectResponse|JsonResponse
+    {
+        $journey->restart();
+
+        return $request->expectsJson()
+            ? response()->json(['url' => StoryPage::Opening->url()])
+            : redirect()->route('story.opening');
+    }
+
     public function advance(Request $request, StoryJourney $journey, StoryPage $page): RedirectResponse|JsonResponse
     {
         $next = $journey->advance($page);

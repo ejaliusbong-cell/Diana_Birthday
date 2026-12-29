@@ -27,7 +27,13 @@ return [
         'seventeen' => 'Sekarang kamu sudah 17 tahun ra. Selamat ya',
         'video_ending' => "Selamat Menuju Dewasa, Ra.\nKamu akan tumbuh bersama cintaku",
         'gift' => 'Terima kasih telah menerima ini dengan hatimu, Ra. Senang bisa memakaikan cincin ini kepadamu dan kemudian hari untuk masa depan kita nanti. Sekali ini, selamat ulang tahun, Ra.',
-        'closing' => 'Terima kasih',
+        'closing' => [
+            'Terimakasih, Sayang',
+            'Untukmu, Ranum',
+            'Terimakasih, Ra',
+            'Selamat Ulang Tahun, Ra',
+        ],
+        'closing_dedication' => 'Dalam rangka merayakan kekasihku, Ranum diulang tahun ke 17 nya',
     ],
     'buttons' => [
         'opening' => 'Biar aku bimbing',
