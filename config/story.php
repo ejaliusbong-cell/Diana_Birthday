@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'opening_passcode_hashes' => [
+        '$2y$10$aTz.uhQtOdRaLifMw1GTm.PKgobQemUtWJeiiOT0hFEplHVOt/EU2',
+        '$2y$10$ZQhbVUm5imwyFSCfXp/Q3efobtz8HtmmvU0hHupXidoR5CQg8V5OW',
+    ],
+
     'identity' => [
         'title' => 'A Love Story, Written in Time.',
         'creator' => env('STORY_CREATOR', 'Reza Arrofi'),

@@ -1,0 +1,97 @@
+.letter-opening:has(.passcode:not([hidden])) {
+    padding-block: max(1rem, 3svh);
+    background:
+        radial-gradient(ellipse 18rem 16rem at calc(50% - 10rem) 27%, #b399ce88, transparent),
+        radial-gradient(ellipse 20rem 18rem at calc(50% + 11rem) 68%, #ffe4e8b8, transparent),
+        radial-gradient(ellipse 18rem 15rem at 46% 84%, #aaa3cd80, transparent);
+}
+.passcode {
+    --key: clamp(3rem, 8.6svh, 4.25rem);
+    width: min(100%, 22rem);
+    padding: clamp(1.25rem, 4svh, 2.25rem) clamp(1rem, 7vw, 2.5rem);
+    border-radius: 2.4rem;
+    border: 1px solid #ffffffa8;
+    background: linear-gradient(145deg, #ffffff63, #fffaff26 55%, #ffffff50);
+    backdrop-filter: blur(22px) saturate(120%);
+    box-shadow: inset 0 1px 2px #ffffffa6, 0 22px 60px #52356021, 0 4px 12px #5235600a;
+    outline: none;
+    animation: letter-in .55s both;
+}
+.passcode-seal, .passcode-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .9rem;
+    color: var(--gold);
+}
+.passcode-seal svg { width: 1.65rem; }
+.passcode-seal::before, .passcode-seal::after {
+    content: '';
+    width: 2.5rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #664a7280);
+}
+.passcode-seal::after { transform: rotate(180deg); }
+.passcode h2 {
+    font-size: clamp(2.4rem, 6svh, 3.15rem);
+    margin: .75rem 0 .35rem;
+}
+.passcode-note { font-size: .84rem; color: var(--muted); }
+.passcode-dots { margin: clamp(1rem, 3.4svh, 1.75rem) 0; }
+.passcode-dots span {
+    width: .72rem;
+    aspect-ratio: 1;
+    border: 1px solid #664a7299;
+    border-radius: 50%;
+    box-shadow: 0 1px 1px #fff9;
+    transition: background .18s, transform .18s;
+}
+.passcode-dots .filled { background: var(--gold); transform: scale(1.15); }
+.passcode.has-error .passcode-note { color: #802348; }
+.passcode.has-error .passcode-dots { animation: passcode-retry .36s ease-out; }
+@keyframes passcode-retry {
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+.passcode fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, var(--key)));
+    justify-content: space-between;
+    gap: clamp(.5rem, 1.55svh, .9rem);
+    max-width: calc(3.85 * var(--key));
+    margin-inline: auto;
+    min-width: 0;
+}
+.passcode button {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font: 500 clamp(1.4rem, 3.4svh, 1.75rem)/1 var(--font-sans);
+    touch-action: manipulation;
+    transition: background .2s, box-shadow .2s, transform .18s;
+}
+.passcode [data-digit] {
+    background: linear-gradient(150deg, #ffffff95, #fff9ff30);
+    border: 1px solid #ffffffad;
+    box-shadow: inset 0 1px 1px #fff9, 0 4px 10px #5336600e;
+}
+.passcode button svg {
+    width: 1.35rem;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (hover: hover) {
+    .passcode button:enabled:hover {
+        background: #ffffffa0;
+        box-shadow: 0 6px 16px #52356025;
+        transform: translateY(-2px);
+    }
+}
+.passcode button:enabled:active { transform: scale(.92); background: #fff9; }
+@media (prefers-reduced-motion: reduce) {
+    .passcode, .passcode *, .passcode.has-error .passcode-dots { animation: none; transition: none; }
+}

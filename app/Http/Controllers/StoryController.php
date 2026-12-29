@@ -59,6 +59,15 @@ class StoryController extends Controller
 
     public function advance(Request $request, StoryJourney $journey, StoryPage $page): RedirectResponse|JsonResponse
     {
+        if ($page === StoryPage::Opening) {
+            $code = $request->input('passcode');
+            $valid = is_string($code) && preg_match('/^[0-9]{6}$/D', $code)
+                && collect(config('story.opening_passcode_hashes'))->contains(
+                    fn (string $hash): bool => password_verify($code, $hash)
+                );
+            abort_unless($valid, 422, 'Kodenya belum tepat. Coba lagi, Ra.');
+        }
+
         $next = $journey->advance($page);
 
         return $request->expectsJson()

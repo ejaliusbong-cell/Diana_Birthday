@@ -1,4 +1,6 @@
 import '../css/chapters.css';
+import '../css/passcode.css';
+import { setupPasscode } from './passcode';
 import { burst, initializeMotion } from './story-motion';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -151,6 +153,8 @@ function mountStory() {
         signal.addEventListener('abort', () => clearInterval(timer));
     }
     const storyForms = document.querySelectorAll('[data-story-advance], [data-story-restart]');
+    const codeForm = document.querySelector('#opening-code');
+    const passcode = codeForm && setupPasscode(codeForm, signal);
     if (!reducedMotion.matches) {
         import('./flower-bomb/player')
             .then(({ prepare }) => prepare(storyForms[0]?.dataset.storyAdvance || 'opening'))
@@ -163,7 +167,9 @@ function mountStory() {
             veil.querySelector('.petals').removeAttribute('style');
             veil.querySelector('.petals').replaceChildren();
             veil.classList.remove('is-covering');
-            storyForms.forEach(form => { form.querySelector('button').disabled = false; });
+            passcode?.reset();
+            storyForms.forEach(form => form.removeAttribute('aria-busy'));
+            storyForms.forEach(form => { if (form !== codeForm) form.querySelector('button').disabled = false; });
             document.querySelectorAll('.video-card:not([hidden]) video').forEach(restoreVideo);
         }
     }, { signal });
@@ -172,11 +178,14 @@ function mountStory() {
             event.preventDefault();
             if (navigating) return;
             navigating = true;
-            const bloom = startBloom(form.dataset.storyAdvance || 'opening');
+            const destination = form.dataset.storyAdvance || 'opening';
+            const needsCode = form === codeForm;
+            let bloom = needsCode ? null : startBloom(destination);
             notice.hidden = true;
-            const button = form.querySelector('button');
-            button.disabled = true;
-            button.setAttribute('aria-busy', 'true');
+            const button = form.querySelector('button[type="submit"]');
+            if (button) button.disabled = true;
+            if (needsCode) passcode.checking();
+            form.setAttribute('aria-busy', 'true');
             try {
                 const response = await fetch(form.action, {
                     method: 'POST',
@@ -185,8 +194,10 @@ function mountStory() {
                     headers: { Accept: 'application/json' },
                     signal: AbortSignal.timeout(15000),
                 });
+                if (needsCode && response.status === 422) throw new Error((await response.json()).message);
                 if (!response.ok) throw new Error(response.status === 419 ? 'Sesi halaman sudah berakhir. Muat ulang halaman ini lalu coba lagi.' : 'Perjalanan belum bisa dilanjutkan. Silakan coba lagi.');
                 const result = await response.json();
+                if (needsCode) bloom = startBloom(destination);
                 if (form.hasAttribute('data-story-restart')) {
                     remember.remove('opening');
                     remember.remove('video-index');
@@ -196,12 +207,14 @@ function mountStory() {
             } catch (error) {
                 bloom?.cancel();
                 navigating = false;
-                button.disabled = false;
+                if (button) button.disabled = false;
                 veil.classList.remove('is-covering');
-                showError(error.name === 'TimeoutError' || error.name === 'TypeError' ? 'Koneksi terputus atau terlalu lambat. Coba lagi saat koneksi tersedia.' : error.message);
+                const message = error.name === 'TimeoutError' || error.name === 'TypeError' ? 'Koneksi terputus atau terlalu lambat. Coba lagi saat koneksi tersedia.' : error.message;
+                if (needsCode) passcode.reset(message);
+                else showError(message);
                 document.querySelectorAll('.video-card:not([hidden]) video').forEach(restoreVideo);
             } finally {
-                button.removeAttribute('aria-busy');
+                form.removeAttribute('aria-busy');
             }
         });
     });

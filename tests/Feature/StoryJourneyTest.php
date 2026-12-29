@@ -3,16 +3,40 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class StoryJourneyTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_opening_has_no_navigation_or_footer(): void
+    protected function setUp(): void
     {
-        $this->get('/')->assertOk()->assertDontSee('<nav', false)->assertDontSee('<footer', false)
-            ->assertSee('Selamat ulang tahun ya, ra.');
+        parent::setUp();
+
+        config(['story.opening_passcode_hashes' => [
+            bcrypt('123456'),
+            bcrypt('654321'),
+        ]]);
+    }
+
+    public function test_opening_has_no_navigation_or_story_footer(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('<nav', false)->assertDontSee('class="story-footer"', false)
+            ->assertSee('Selamat ulang tahun ya, ra.')->assertSee('Rahasia')->assertDontSee('123456')->assertDontSee('654321');
+    }
+
+    #[TestWith([[]])]
+    #[TestWith([['passcode' => '12345']])]
+    #[TestWith([['passcode' => '1234567']])]
+    #[TestWith([['passcode' => '000000']])]
+    #[TestWith([['passcode' => ['123456']]])]
+    public function test_invalid_opening_code_returns_422_and_keeps_page_two_locked(array $payload): void
+    {
+        $this->postJson('/story/opening/advance', $payload)
+            ->assertUnprocessable()->assertJsonPath('message', 'Kodenya belum tepat. Coba lagi, Ra.')
+            ->assertSessionMissing('story.visited');
+        $this->get('/story/appreciation')->assertForbidden();
     }
 
     public function test_future_pages_cannot_be_opened_or_unlocked_out_of_order(): void
@@ -24,7 +48,7 @@ class StoryJourneyTest extends TestCase
 
     public function test_journey_unlocks_in_order_and_revisiting_does_not_reset_progress(): void
     {
-        $this->post('/story/opening/advance')->assertRedirect('/story/appreciation');
+        $this->post('/story/opening/advance', ['passcode' => '123456'])->assertRedirect('/story/appreciation');
         $this->get('/story/appreciation')->assertOk()->assertSee('Kenangan — terkunci');
         $this->post('/story/appreciation/advance')->assertRedirect('/story/memories');
         $this->get('/story/memories')->assertOk();
@@ -34,14 +58,14 @@ class StoryJourneyTest extends TestCase
         $this->get('/story/thank-you')->assertOk()->assertDontSee('data-story-advance', false);
         $this->get('/')->assertOk();
         $this->get('/story/gift')->assertOk();
-        $this->post('/story/opening/advance')->assertSessionHas('story.visited', [
+        $this->post('/story/opening/advance', ['passcode' => '123456'])->assertSessionHas('story.visited', [
             'opening', 'appreciation', 'memories', 'gift', 'thank-you',
         ]);
     }
 
     public function test_json_progress_response_only_unlocks_the_immediate_next_page(): void
     {
-        $this->postJson('/story/opening/advance', ['next' => 'thank-you'])
+        $this->postJson('/story/opening/advance', ['passcode' => '654321', 'next' => 'thank-you'])
             ->assertOk()->assertJsonPath('next', 'appreciation')
             ->assertJsonPath('visited', ['opening', 'appreciation']);
     }
