@@ -5,7 +5,7 @@ import { animate } from 'framer-motion/dom';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-function setupLily(section) {
+function setupLily(section, signal) {
     const scene = section.querySelector('.lily-scene');
     const video = scene.querySelector('video');
     const messages = [...section.querySelector('.lily-letter').children];
@@ -40,44 +40,49 @@ function setupLily(section) {
         seek();
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(update); }
-    addEventListener('scroll', schedule, { passive: true });
-    addEventListener('resize', schedule);
-    video.addEventListener('loadedmetadata', schedule);
-    video.addEventListener('seeked', seek);
-    reduce.addEventListener('change', () => { active = -1; schedule(); });
+    addEventListener('scroll', schedule, { passive: true, signal });
+    addEventListener('resize', schedule, { signal });
+    video.addEventListener('loadedmetadata', schedule, { signal });
+    video.addEventListener('seeked', seek, { signal });
+    reduce.addEventListener('change', () => { active = -1; schedule(); }, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame));
     section.classList.add('scrubbable');
     update();
 }
 
-export function initializeMotion() {
+export function initializeMotion(signal) {
     let lenis;
     function syncPreference() {
         lenis?.destroy();
         lenis = reduce.matches ? null : new Lenis({ autoRaf: true, anchors: true, duration: 1.05 });
     }
     syncPreference();
-    reduce.addEventListener('change', syncPreference);
+    reduce.addEventListener('change', syncPreference, { signal });
+    signal.addEventListener('abort', () => lenis?.destroy());
     const lily = document.querySelector('.lily-scroll');
     if (lily) {
-        setupLily(lily);
+        setupLily(lily, signal);
         const nav = document.querySelector('.story-nav');
         const syncNav = () => nav.classList.toggle('has-scrolled', window.scrollY > 2);
         syncNav();
-        window.addEventListener('scroll', syncNav, { passive: true });
+        window.addEventListener('scroll', syncNav, { passive: true, signal });
     }
     const album = document.querySelector('.photo-world');
     if (album) {
         const observer = new IntersectionObserver(([entry]) => {
             if (!entry.isIntersecting) return;
             observer.disconnect();
-            import('./photo-world').then(({ mountAlbum }) => mountAlbum(album));
+            import('./photo-world').then(({ mountAlbum }) => {
+                if (!signal.aborted) mountAlbum(album, signal);
+            });
         }, { rootMargin: '500px' });
         observer.observe(album);
+        signal.addEventListener('abort', () => observer.disconnect());
     }
 }
 
-export async function burst(veil, url) {
+export async function burst(veil, destination, signal) {
     const { play } = await import('./flower-bomb/player');
-    const destination = new URL(url, window.location.href).pathname.split('/').filter(Boolean).pop() || 'opening';
-    await play(veil.querySelector('.petals'), destination);
+    if (signal.aborted) return null;
+    return play(veil.querySelector('.petals'), destination, signal);
 }

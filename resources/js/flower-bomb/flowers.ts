@@ -89,21 +89,27 @@ export function pickWeightedAssetIndex(assets: FlowerAssetConfig[], rand = Math.
   return 0;
 }
 
+const flowerImages = new Map<string, Promise<HTMLImageElement>>();
+
+function loadFlower(asset: FlowerAssetConfig): Promise<HTMLImageElement> {
+  const cached = flowerImages.get(asset.src);
+  if (cached) return cached;
+
+  const image = new Image();
+  image.decoding = "async";
+  image.src = asset.src;
+  const ready = image.decode().then(() => image).catch(error => {
+    flowerImages.delete(asset.src);
+    throw error;
+  });
+  flowerImages.set(asset.src, ready);
+  return ready;
+}
+
 export async function preloadFlowerImages(
   assets: FlowerAssetConfig[]
 ): Promise<HTMLImageElement[]> {
-  return Promise.all(
-    assets.map(
-      (asset) =>
-        new Promise<HTMLImageElement>((resolve, reject) => {
-          const img = new Image();
-          img.decoding = "async";
-          img.onload = () => resolve(img);
-          img.onerror = () => reject(new Error(`Failed to load flower asset: ${asset.src}`));
-          img.src = asset.src;
-        })
-    )
-  );
+  return Promise.all(assets.map(loadFlower));
 }
 
 interface CoveragePoint {

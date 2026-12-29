@@ -15,11 +15,11 @@ export interface BloomingCanvasProps {
   replayKey?: number;
   assets?: FlowerAssetConfig[];
   fadeOutOnClick?: boolean;
-  fadeAfterBloom?: boolean;
   className?: string;
   onReady?: () => void;
   onProgress?: (progress: number) => void;
-  onComplete?: () => void;
+  onComplete?: (fade: () => void) => void;
+  onError?: () => void;
   onFadeOutStart?: () => void;
   onFadeOutComplete?: () => void;
 }
@@ -35,11 +35,11 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
   replayKey = 0,
   assets = DEFAULT_FLOWERS,
   fadeOutOnClick = true,
-  fadeAfterBloom = false,
   className,
   onReady,
   onProgress,
   onComplete,
+  onError,
   onFadeOutStart,
   onFadeOutComplete,
 }) => {
@@ -88,13 +88,15 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
         onReadyRef.current?.();
       })
       .catch((err) => {
+        if (cancelled) return;
+        onError?.();
         console.error("Flower preload error:", err);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [assets]);
+  }, [assets, onError]);
 
   // Main GSAP + High-DPI Canvas render & animation loop
   useEffect(() => {
@@ -134,6 +136,8 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
           ? generateVideoBloomSprites(width, height, assets)
           : generateFlowerBombSprites(width, height, assets);
 
+      const firstDelay = Math.min(...sprites.map(sprite => sprite.delay));
+      for (const sprite of sprites) sprite.delay -= firstDelay;
       spritesRef.current = sprites;
       bombFxRef.current = {
         pulseScale: 1,
@@ -147,8 +151,7 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
         },
         onComplete: () => {
           onProgressRef.current?.(1);
-          onCompleteRef.current?.();
-          if (fadeAfterBloom) handleCanvasClick();
+          onCompleteRef.current?.(fadeFlowers);
         },
       });
 
@@ -273,13 +276,6 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
 
       if (stageAlpha <= 0.005) return;
 
-      // White floral backdrop that fades out cleanly on click
-      ctx.save();
-      ctx.globalAlpha = stageAlpha;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, width, height);
-      ctx.restore();
-
       // Subtle bomb shockwave ring behind flowers
       if (fx.shockwaveAlpha > 0.005) {
         ctx.save();
@@ -338,6 +334,7 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
     gsap.ticker.add(renderTick);
 
     const handleResize = () => {
+      if (isFadingRef.current || timelineRef.current?.progress() === 1) return;
       const nextW = container.clientWidth || window.innerWidth;
       const nextH = container.clientHeight || window.innerHeight;
       if (Math.abs(nextW - lastWidth) > 40 || Math.abs(nextH - lastHeight) > 40) {
@@ -358,10 +355,10 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
       timelineRef.current?.kill();
       fadeTimelineRef.current?.kill();
     };
-  }, [imagesLoaded, mode, replayKey, assets, fadeAfterBloom]);
+  }, [imagesLoaded, mode, replayKey, assets]);
 
-  const handleCanvasClick = () => {
-    if (!fadeOutOnClick || isFadingRef.current || !imagesLoaded) return;
+  const fadeFlowers = () => {
+    if (isFadingRef.current || !imagesLoaded) return;
     const container = containerRef.current;
     const sprites = spritesRef.current;
     if (!container || sprites.length === 0) return;
@@ -381,7 +378,7 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
       },
     });
 
-    // Smoothly fade the white canvas backdrop out to reveal underlying transition stage
+    // Fade the entire flower layer along with the individual petals.
     fadeTl.to(
       stageOpacityRef.current,
       {
@@ -433,7 +430,7 @@ export const BloomingCanvas: React.FC<BloomingCanvasProps> = ({
       <canvas
         ref={canvasRef}
         className="flower-canvas"
-        onClick={handleCanvasClick}
+        onClick={fadeOutOnClick ? fadeFlowers : undefined}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       />

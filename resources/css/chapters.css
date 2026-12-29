@@ -321,13 +321,13 @@ body[data-page="appreciation"] .timeline-entry::before { background: #876e81; }
 }
 .ribbon-window::before { left: 0; }
 .ribbon-window::after { right: 0; mask-image: linear-gradient(to left, black, transparent); }
-.transition-veil[data-effect=bloom], html.is-arriving .transition-veil { background: white; }
+.transition-veil[data-effect=bloom] { background: transparent; transition: none; }
 .transition-veil[data-effect=bloom] .petals, .flower-stage {
     position: absolute;
     inset: 0;
     display: block;
 }
-.flower-canvas { display: block; }
+.flower-canvas { display: block; width: 100% !important; height: 100% !important; }
 
 .letter-byline, .letter-signature {
     display: flex;
@@ -341,9 +341,3 @@ body[data-page="appreciation"] .timeline-entry::before { background: #876e81; }
 .letter-signature { margin-top: 2.5rem; }
 .letter-inner > .eyebrow { margin-bottom: 1rem; }
 .letter-inner > .birthday-copy { margin-top: 1.75rem; }
-
-.transition-veil { background: white; transition: opacity .75s cubic-bezier(.25,.65,.35,1); }
-html.is-arriving .transition-veil { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-    .transition-veil { transition: none; }
-}

@@ -1194,9 +1194,10 @@ body[data-theme=ivory] .story-nav a[aria-current] {
     opacity: .85;
 }
 
-.transition-veil.is-covering,html.is-arriving .transition-veil {
+.transition-veil.is-covering {
     opacity: 1;
     pointer-events: all;
+    touch-action: none;
 }
 
 .transition-veil[data-effect=mist],html[data-transition=mist] .transition-veil {

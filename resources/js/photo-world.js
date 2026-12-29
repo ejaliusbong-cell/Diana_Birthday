@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 
-export function mountAlbum(section) {
+export function mountAlbum(section, signal) {
     const { count, columns, rows } = JSON.parse(section.dataset.album);
     const order = Array.from({ length: count }, (_, index) => index);
     for (let i = count - 1; i > 0; i--) {
@@ -18,7 +18,7 @@ export function mountAlbum(section) {
     }
 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    mountPhotoSphere(section.querySelector('.photo-sphere'), order.slice(0, 20).map(photo), reduce);
+    mountPhotoSphere(section.querySelector('.photo-sphere'), order.slice(0, 20).map(photo), reduce, signal);
     const strips = [...section.querySelectorAll('.photo-strip')];
     strips.forEach((strip, row) => {
         const photos = order.filter((_, i) => i % strips.length === row);
@@ -32,7 +32,8 @@ export function mountAlbum(section) {
         const direction = strip.dataset.direction === 'kanan' ? -1 : 1;
         strip.scrollLeft = direction < 0 ? cycle() : 0;
         let visible = false, held = false, drag, fraction = 0, resume = 0;
-        new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(strip);
+        const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+        observer.observe(strip);
         strip.onpointerdown = event => {
             held = true;
             if (event.pointerType === 'mouse') {
@@ -43,18 +44,23 @@ export function mountAlbum(section) {
         strip.onpointermove = event => { if (drag) strip.scrollLeft = drag.left + drag.x - event.clientX; };
         strip.onpointerup = strip.onpointercancel = () => { held = false; drag = null; resume = performance.now() + 1500; };
         strip.onwheel = () => { resume = performance.now() + 1500; };
-        gsap.ticker.add((_, elapsed) => {
+        function moveStrip(_, elapsed) {
             if (!visible || document.hidden || reduce.matches || held || strip.matches(':focus-visible') || performance.now() < resume) return;
             fraction += Math.min(50, elapsed) * 0.028;
             if (fraction < 1) return;
             const length = cycle();
             if (length > 0) strip.scrollLeft = (strip.scrollLeft + direction * Math.floor(fraction) + length) % length;
             fraction %= 1;
+        }
+        gsap.ticker.add(moveStrip);
+        signal.addEventListener('abort', () => {
+            observer.disconnect();
+            gsap.ticker.remove(moveStrip);
         });
     });
 }
 
-function mountPhotoSphere(stage, photos, reduced) {
+function mountPhotoSphere(stage, photos, reduced, signal) {
     stage.append(...photos);
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
     const points = photos.map((_, i) => {
@@ -77,10 +83,11 @@ function mountPhotoSphere(stage, photos, reduced) {
             tile.style.zIndex = Math.round(100 + z * 99);
         });
     }
-    new ResizeObserver(() => {
+    const resize = new ResizeObserver(() => {
         radius = Math.min(250, stage.clientWidth / 2 - 24 - (photos[0]?.offsetWidth || 0) / 2);
         draw();
-    }).observe(stage);
+    });
+    resize.observe(stage);
     function spin(_, elapsed) {
         if (reduced.matches || pointer || document.hidden) return;
         const frames = Math.min(50, elapsed) / (1000 / 60);
@@ -89,10 +96,17 @@ function mountPhotoSphere(stage, photos, reduced) {
         yaw += frames * (auto ? .001 : speed);
         draw();
     }
-    new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(([entry]) => {
+        if (signal.aborted) return;
         if (entry.isIntersecting) gsap.ticker.add(spin);
         else gsap.ticker.remove(spin);
-    }).observe(stage);
+    });
+    observer.observe(stage);
+    signal.addEventListener('abort', () => {
+        resize.disconnect();
+        observer.disconnect();
+        gsap.ticker.remove(spin);
+    });
     stage.onpointerdown = event => {
         stage.setPointerCapture(event.pointerId);
         pointer = { x: event.clientX, y: event.clientY };

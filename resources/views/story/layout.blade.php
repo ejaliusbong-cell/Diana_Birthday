@@ -9,9 +9,7 @@
     <meta name="description" content="Sebuah perjalanan kecil, dirangkai dengan cinta untuk Harsa.">
     <title>{{ $page->label() }} — {{ $identity['title'] }}</title>
     <script>
-        document.documentElement.classList.add('js', 'is-arriving');
-        // Uncover the page even if the application bundle fails to load.
-        setTimeout(() => document.documentElement.classList.remove('is-arriving'), 3500);
+        document.documentElement.classList.add('js');
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -28,7 +26,7 @@
             @include('story.partials.footer')
         @endif
     @endif
-    <div class="transition-veil" aria-hidden="true"><div class="petals"></div></div>
+    <div class="transition-veil" data-lenis-prevent aria-hidden="true"><div class="petals"></div></div>
     <div class="journey-error" role="alert" hidden></div>
 </body>
 </html>
