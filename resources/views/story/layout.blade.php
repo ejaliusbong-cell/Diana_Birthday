@@ -26,6 +26,15 @@
             @include('story.partials.footer')
         @endif
     @endif
+    @if (is_file(config('story.music_path')))
+        <audio id="story-music" src="{{ route('story.music') }}" preload="none" loop></audio>
+        <button type="button" class="music-toggle" aria-controls="story-music" aria-label="Putar musik" title="Putar musik" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>
+                <path class="music-slash" d="M3 3l18 18"/>
+            </svg>
+        </button>
+    @endif
     <div class="transition-veil" data-lenis-prevent aria-hidden="true"><div class="petals"></div></div>
     <div class="journey-error" role="alert" hidden></div>
 </body>

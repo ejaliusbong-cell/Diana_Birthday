@@ -14,6 +14,15 @@ Route::post('/story/{page}/advance', [StoryController::class, 'advance'])
     ->block(10, 10)->name('story.advance');
 Route::get('/media/{media:slug}', MediaController::class)->name('story.media');
 
+Route::get('/soundtrack', function () {
+    $path = config('story.music_path');
+    abort_unless(is_file($path), 404);
+
+    return response()->file($path, [
+        'Content-Type' => 'audio/mpeg',
+    ])->setPrivate()->setMaxAge(3600);
+})->name('story.music');
+
 Route::get('/portrait/diana', function (StoryJourney $journey) {
     abort_unless($journey->canVisit(StoryPage::Appreciation), 403);
     $path = config('story.media_source_root').'/spesial_asset/IMG-20260708-WA0016.jpg_dde2db43.jpg';

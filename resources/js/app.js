@@ -1,6 +1,7 @@
 import '../css/chapters.css';
 import '../css/passcode.css';
 import { setupPasscode } from './passcode';
+import { setupStoryMusic } from './story-music';
 import { burst, initializeMotion } from './story-motion';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,6 +11,7 @@ const remember = {
     set(key, value) { try { sessionStorage.setItem(`harsa.${key}`, String(value)); } catch { /* The journey also works without browser storage. */ } },
     remove(key) { try { sessionStorage.removeItem(`harsa.${key}`); } catch { /* Browser storage is optional. */ } },
 };
+const music = setupStoryMusic(remember);
 const veil = document.querySelector('.transition-veil');
 const notice = document.querySelector('.journey-error');
 let navigating = false;
@@ -109,23 +111,21 @@ function startBloom(destination) {
 }
 
 async function navigate(url, bloom) {
-    if (!bloom) {
-        window.location.assign(url);
-        return;
-    }
     const [page, fade] = await Promise.all([
         loadStory(url).catch(() => null),
-        bloom.covered,
+        bloom?.covered,
     ]);
-    if (!page || !fade) {
+    if (!page || (bloom && !fade)) {
         window.location.assign(url);
         return;
     }
     try {
         await nextPaint();
         replaceStory(page, url);
-        await waitForFirstFrame();
-        await fade();
+        if (fade) {
+            await waitForFirstFrame();
+            await fade();
+        }
     } catch {
         window.location.replace(url);
         return;
@@ -142,6 +142,7 @@ function mountStory() {
     pageController = new AbortController();
     const { signal } = pageController;
     initializeMotion(signal);
+    music?.mix();
     const lines = document.querySelectorAll('.final-copy h1 span');
     if (lines.length > 1) {
         let current = 0;
@@ -180,6 +181,8 @@ function mountStory() {
             navigating = true;
             const destination = form.dataset.storyAdvance || 'opening';
             const needsCode = form === codeForm;
+            const restarting = form.hasAttribute('data-story-restart');
+            if (restarting) music?.fadeOut();
             let bloom = needsCode ? null : startBloom(destination);
             notice.hidden = true;
             const button = form.querySelector('button[type="submit"]');
@@ -198,13 +201,15 @@ function mountStory() {
                 if (!response.ok) throw new Error(response.status === 419 ? 'Sesi halaman sudah berakhir. Muat ulang halaman ini lalu coba lagi.' : 'Perjalanan belum bisa dilanjutkan. Silakan coba lagi.');
                 const result = await response.json();
                 if (needsCode) bloom = startBloom(destination);
-                if (form.hasAttribute('data-story-restart')) {
+                if (restarting) {
                     remember.remove('opening');
                     remember.remove('video-index');
                     remember.remove('videos-finished');
                 }
                 await navigate(result.url, bloom);
+                if (restarting) music?.finishRestart(true);
             } catch (error) {
+                if (restarting) music?.finishRestart(false);
                 bloom?.cancel();
                 navigating = false;
                 if (button) button.disabled = false;

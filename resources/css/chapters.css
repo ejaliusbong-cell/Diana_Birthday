@@ -31,6 +31,34 @@ body[data-page="opening"]::before, body[data-page="thank-you"]::before { display
 }
 .letter-opening .birthday-copy h1 { text-wrap: balance; }
 .letter-opening .button { border-radius: 32px; color: var(--paper); }
+.music-toggle {
+    position: fixed;
+    z-index: 30;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #483451;
+    background: rgba(252, 246, 255, .78);
+    border: 1px solid #ffffffa6;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 3px 14px #3418401a, inset 0 1px 2px white;
+    transition: box-shadow .25s, background .25s;
+}
+.music-toggle:is(:hover, :focus-visible) {
+    background: #fff9ff;
+    box-shadow: 0 5px 18px #34184038;
+}
+.music-toggle svg { width: 22px; }
+.music-toggle .music-slash { filter: drop-shadow(0 -2px 0 #f7f0fa); }
+.music-toggle.is-playing .music-slash { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .music-toggle.is-playing svg { animation: music-breathe 1.5s ease-in-out infinite alternate; }
+    @keyframes music-breathe { to { transform: scaleY(.65); } }
+}
 .final-note {
     position: relative;
     isolation: isolate;

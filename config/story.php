@@ -47,6 +47,7 @@ return [
         'gift' => 'Terima kasih',
     ],
     'media_source_root' => base_path('Asset_First'),
+    'music_path' => base_path('Asset_music/WhatsApp Audio 2026-12-29 at 22.27.07.mpeg'),
     'media' => [
         ['slug' => 'nature-portrait', 'kind' => 'photo', 'title' => 'Di antara pepohonan',
             'alt_text' => 'Potret di jalur wisata alam', 'source' => '01 - Liburan & Wisata Alam/20260809_140330.jpg'],
