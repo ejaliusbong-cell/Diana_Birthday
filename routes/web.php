@@ -12,6 +12,14 @@ Route::post('/story/{page}/advance', [StoryController::class, 'advance'])
     ->block(10, 10)->name('story.advance');
 Route::get('/media/{media:slug}', MediaController::class)->name('story.media');
 
+Route::get('/portrait/diana', function (StoryJourney $journey) {
+    abort_unless($journey->canVisit(StoryPage::Appreciation), 403);
+    $path = config('story.media_source_root').'/spesial_asset/IMG-20260708-WA0016.jpg_dde2db43.jpg';
+    abort_unless(is_file($path), 404);
+
+    return response()->file($path, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=3600']);
+})->name('story.portrait');
+
 Route::get('/album/photo-sheet', function (StoryJourney $journey) {
     abort_unless($journey->canVisit(StoryPage::Memories), 403);
     $path = storage_path('app/private/story/album.webp');

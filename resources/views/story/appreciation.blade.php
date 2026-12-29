@@ -1,10 +1,28 @@
 @extends('story.layout')
 @section('content')
+<section class="journey-portrait">
+    <img src="{{ route('story.portrait') }}" alt="Diana Aliffa Puteri" fetchpriority="high">
+    <div class="portrait-copy">
+        <h1><span>From, Jeje</span><span>Diana Aliffa Puteri</span></h1>
+        <p>untuk sang kekasihku, Ranum.</p>
+    </div>
+</section>
+<section class="journey-profile" aria-labelledby="profile-title">
+    <img src="{{ route('story.portrait') }}" loading="lazy" alt="">
+    <div>
+        <h2 id="profile-title">Biodata</h2>
+        <dl>
+            @foreach (config('story.biodata') as $label => $value)
+                <div><dt>{{ $label }}</dt><dd>{{ $value ?? '—' }}</dd></div>
+            @endforeach
+        </dl>
+    </div>
+</section>
 <section class="lily-scroll">
     <div class="lily-scene">
         <video muted playsinline preload="metadata" poster="{{ asset('assets/flowers/lily-poster.jpg') }}" src="{{ route('story.lily-film') }}" aria-hidden="true"></video>
         <div class="lily-letter">
-            <h1>Terima kasih, Ra.</h1>
+            <h2>Terima kasih, Ra.</h2>
             @foreach (['Untuk senyum yang kamu bagikan.', 'Untuk kehangatan yang kamu bawa.', 'Untuk hal kecil yang terasa lebih berarti bersamamu.'] as $line)
                 <p>{{ $line }}</p>
             @endforeach

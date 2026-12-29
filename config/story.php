@@ -8,6 +8,14 @@ return [
         'dedication' => 'Made with love, for your special day.',
         'year' => env('STORY_YEAR', '2026'),
     ],
+    'biodata' => [
+        'Nama Lengkap' => null,
+        'Nama Panggilan' => null,
+        'Tempat, Tanggal Lahir' => null,
+        'Umur' => null,
+        'Status Hubungan' => null,
+        'Tanggal Resmi Jadian' => null,
+    ],
     'messages' => [
         'opening' => [
             'Untuk seorang kekasih yang selalu mengalirkan kebahagiaan setiap waktunya',
