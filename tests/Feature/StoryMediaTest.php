@@ -52,6 +52,41 @@ class StoryMediaTest extends TestCase
         Storage::disk('story')->assertExists('sample.mp4');
     }
 
+    public function test_gallery_orders_published_videos_and_loads_only_the_first_source_initially(): void
+    {
+        config(['story.media' => [['slug' => 'second', 'silent' => true]]]);
+        MediaAsset::factory()->video()->create(['slug' => 'second', 'sort_order' => 2, 'title' => 'Klip kedua']);
+        MediaAsset::factory()->video()->create(['slug' => 'first', 'sort_order' => 1, 'title' => 'Klip pertama']);
+        MediaAsset::factory()->video()->unpublished()->create(['title' => 'Klip privat']);
+
+        $this->withSession(['story.visited' => ['opening', 'appreciation', 'memories']])
+            ->get('/story/memories')->assertOk()
+            ->assertSeeInOrder([
+                '<source src="'.route('story.media', 'first').'"', 'KENANGAN / 01', 'Klip pertama',
+                'data-silent', '<source data-src="'.route('story.media', 'second').'"', 'KENANGAN / 02', 'Klip kedua',
+            ], false)
+            ->assertDontSee('Klip privat');
+    }
+
+    public function test_web_video_keeps_access_restrictions_and_falls_back_when_outdated(): void
+    {
+        $disk = Storage::fake('story');
+        $disk->put('sample.mp4', 'original');
+        $disk->put('web/sample.mp4', 'short');
+        $video = MediaAsset::factory()->video()->create();
+        $url = route('story.media', $video->slug);
+        $this->get($url)->assertForbidden();
+
+        $this->withSession(['story.visited' => ['opening', 'memories']])
+            ->withHeader('Range', 'bytes=0-2')->get($url)->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 0-2/5')
+            ->assertHeaderContains('Cache-Control', 'private');
+
+        touch($disk->path('web/sample.mp4'), time() - 60);
+        clearstatcache();
+        $this->get($url)->assertStatus(206)->assertHeader('Content-Range', 'bytes 0-2/8');
+    }
+
     public function test_media_path_cannot_escape_storage_root(): void
     {
         Storage::fake('story');

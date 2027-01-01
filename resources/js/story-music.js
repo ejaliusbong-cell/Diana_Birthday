@@ -22,7 +22,7 @@ export function setupStoryMusic(remember) {
         cancelAnimationFrame(animation);
         if (audio.paused) return;
         const video = document.querySelector('.video-card:not([hidden]) video');
-        const audible = video && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
+        const audible = video && !video.hasAttribute('data-silent') && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
             && !video.paused && !video.ended && !video.muted && video.volume > 0;
         const target = restarting ? 0 : audible ? 0.06 : 0.35;
         const from = audio.volume;

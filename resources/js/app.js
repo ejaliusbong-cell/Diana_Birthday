@@ -277,7 +277,7 @@ function mountStory() {
         const next = gallery.querySelector('[data-video-next]');
         const counter = gallery.querySelector('[data-video-counter]');
         let index = Math.min(cards.length - 1, Math.max(0, Number(remember.get('video-index')) || 0));
-        let finished = remember.get('videos-finished') === 'true';
+        let finished = index === cards.length - 1 && remember.get('videos-finished') === 'true';
         function renderVideo(autoplay = false) {
             cards.forEach((card, position) => {
                 const video = card.querySelector('video');
@@ -318,6 +318,23 @@ function mountStory() {
                 else index = Math.max(0, index - 1);
                 renderVideo(true);
             });
+            const frame = gallery.querySelector('.gold-frame');
+            let swipe;
+            frame.addEventListener('touchstart', (event) => {
+                const touch = event.touches[0];
+                const bounds = cards[index].querySelector('video').getBoundingClientRect();
+                // Keep horizontal seeking on the native video controls.
+                swipe = event.touches.length === 1 && touch.clientY < bounds.bottom - 60 ? touch : null;
+            }, { passive: true });
+            frame.addEventListener('touchend', (event) => {
+                if (!swipe) return;
+                const dx = event.changedTouches[0].clientX - swipe.clientX;
+                const dy = event.changedTouches[0].clientY - swipe.clientY;
+                swipe = null;
+                if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+                if (dx > 0) previous.click();
+                else if (index < cards.length - 1) next.click();
+            }, { passive: true });
         }
         cards.forEach((card) => {
             const video = card.querySelector('video');
